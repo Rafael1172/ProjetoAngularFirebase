@@ -1,0 +1,63 @@
+<ion-content [fullscreen]="true" class="ion-padding">
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Meu Perfil</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+
+      <ion-item>
+        <ion-label position="floating">Nome</ion-label>
+        <ion-input [(ngModel)]="usuario.name"></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="floating">Email</ion-label>
+        <ion-input [(ngModel)]="usuario.email"></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="floating">Senha</ion-label>
+        <ion-input type="password" [(ngModel)]="usuario.password"></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label>Status</ion-label>
+        <ion-select [(ngModel)]="usuario.status">
+          <ion-select-option value="ativo">Ativo</ion-select-option>
+          <ion-select-option value="inativo">Inativo</ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-item>
+        <ion-label>Foto</ion-label>
+        <input type="file" (change)="selecionarFoto($event)">
+        <ion-button (click)="uploadFoto()">Enviar Foto</ion-button>
+      </ion-item>
+
+      <ion-button expand="block" color="primary" (click)="atualizarUsuario()">Atualizar Perfil</ion-button>
+
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Nova Postagem</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-textarea [(ngModel)]="novaPostagem" placeholder="Escreva sua postagem..."></ion-textarea>
+      <ion-button expand="block" color="secondary" (click)="enviarPostagem()">Postar</ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-list>
+    <ion-item *ngFor="let post of postagens">
+      <ion-label>
+        <h3>{{ post.user.name }}</h3>
+        <p>{{ post.conteudo }}</p>
+        <small>{{ post.created_at | date:'dd/MM/yyyy HH:mm' }}</small>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+
+</ion-content>
