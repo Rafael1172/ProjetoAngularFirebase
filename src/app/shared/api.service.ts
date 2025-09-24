@@ -1,4 +1,3 @@
-// src/app/shared/api.service.ts
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -12,6 +11,15 @@ export class ApiService {
 
   constructor(private http: HttpClient) { }
 
+  // 🔹 Pega o token automaticamente do localStorage
+  private getAuthHeaders(): HttpHeaders {
+    const token = localStorage.getItem('token');
+    return new HttpHeaders({
+      'Authorization': `Bearer ${token}`
+    });
+  }
+
+  // 🔹 Requisições sem autenticação
   get(endpoint: string): Observable<any> {
     return this.http.get(this.baseUrl + endpoint);
   }
@@ -20,13 +28,29 @@ export class ApiService {
     return this.http.post(this.baseUrl + endpoint, data);
   }
 
-  getWithToken(endpoint: string, token: string): Observable<any> {
-    const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
-    return this.http.get(this.baseUrl + endpoint, { headers });
+  // 🔹 Requisições com autenticação
+  getWithToken(endpoint: string): Observable<any> {
+    return this.http.get(this.baseUrl + endpoint, { headers: this.getAuthHeaders() });
   }
 
-  postWithToken(endpoint: string, data: any, token: string): Observable<any> {
-    const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
-    return this.http.post(this.baseUrl + endpoint, data, { headers });
+  putWithToken(endpoint: string, data: any): Observable<any> {
+    return this.http.put(this.baseUrl + endpoint, data, { headers: this.getAuthHeaders() });
   }
+
+  deleteWithToken(endpoint: string): Observable<any> {
+    return this.http.delete(this.baseUrl + endpoint, { headers: this.getAuthHeaders() });
+  }
+
+  postWithToken(endpoint: string, data: any): Observable<any> {
+  const headers = this.getAuthHeaders();
+
+  // Se for FormData, não define Content-Type (Angular faz automaticamente)
+  if (data instanceof FormData) {
+    return this.http.post(`${this.baseUrl}${endpoint}`, data, { headers });
+  }
+
+  // Para JSON
+  return this.http.post(`${this.baseUrl}${endpoint}`, data, { headers: headers.set('Content-Type', 'application/json') });
+}
+
 }

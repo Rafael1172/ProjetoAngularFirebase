@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ApiService } from '../shared/api.service';
-import { Storage } from '@ionic/storage-angular';
+import { ToastController } from '@ionic/angular';
 
 @Component({
   selector: 'app-perfil',
@@ -8,112 +8,121 @@ import { Storage } from '@ionic/storage-angular';
   styleUrls: ['./perfil.page.scss'],
 })
 export class PerfilPage implements OnInit {
-
-  usuario: any = {
-    name: '',
-    email: '',
-    password: '',
-    status: 'ativo',
-    foto: ''
-  };
-
-  postagens: any[] = [];
+  usuario: any = { name: '', email: '', status: '', foto: '' };
+  novaSenha: string = '';
   novaPostagem: string = '';
-  fotoSelecionada: File | null = null;
-  loading: boolean = false;
-  mensagem: string = '';
-
-  token: string = '';
+  postagens: any[] = [];
 
   constructor(
     private apiService: ApiService,
-    private storage: Storage
-  ) { }
+    private toastCtrl: ToastController
+  ) {}
 
-  async ngOnInit() {
-    await this.storage.create();
-    const user_data = await this.storage.get('user_data');
-    const auth_token = await this.storage.get('auth_token');
-
-    if (user_data) this.usuario = { ...this.usuario, ...user_data };
-    if (auth_token) this.token = auth_token;
-
+  ngOnInit() {
+    this.carregarPerfil();
     this.carregarPostagens();
   }
 
-  carregarPostagens() {
-    if (!this.token) return;
-    this.apiService.getWithToken('postagens', this.token).subscribe({
-      next: (resp) => this.postagens = resp,
-      error: (err) => console.error('Erro ao carregar postagens:', err)
-    });
-  }
-
-  atualizarUsuario() {
-    if (!this.token) return;
-    this.apiService.postWithToken('usuario/editar', this.usuario, this.token).subscribe({
-      next: (resp) => {
-        console.log('Usuário atualizado!', resp);
-        alert('Dados atualizados com sucesso!');
+  // 🔹 Carregar perfil
+  carregarPerfil() {
+    this.apiService.getWithToken('usuario/perfil').subscribe({
+      next: (resp: any) => {
+        this.usuario = resp;
+        // Use sempre a URL completa
+        this.usuario.foto = resp.picture_url || resp.picture || 'assets/avatar-placeholder.png';
       },
-      error: (err) => console.error('Erro ao atualizar usuário:', err)
-    });
-  }
-
-  enviarPostagem() {
-    if (!this.token || !this.novaPostagem.trim()) return;
-
-    this.apiService.postWithToken('postagens', { conteudo: this.novaPostagem }, this.token).subscribe({
-      next: (resp) => {
-        console.log('Post criado!', resp);
-        this.novaPostagem = '';
-        this.carregarPostagens();
+      error: (err: any) => {
+        console.error('Erro ao carregar perfil:', err);
+        this.mostrarToast('Erro ao carregar perfil', 'danger');
       },
-      error: (err: any) => console.error('Erro ao criar postagem:', err)
     });
   }
 
-  selecionarFoto(event: any) {
-    if (event.target.files && event.target.files.length > 0) {
-      this.fotoSelecionada = event.target.files[0];
-    }
+  // 🔹 Atualizar perfil
+  atualizarPerfil() {
+    this.apiService.postWithToken('usuario/editar', this.usuario).subscribe({
+      next: () => this.mostrarToast('Perfil atualizado com sucesso!', 'success'),
+      error: (err: any) => {
+        console.error('Erro ao atualizar perfil:', err);
+        this.mostrarToast('Erro ao atualizar perfil', 'danger');
+      },
+    });
   }
 
-  uploadFoto() {
-    if (!this.token || !this.fotoSelecionada) return;
+  // 🔹 Alterar senha
+  mudarSenha() {
+    if (!this.novaSenha.trim()) return;
+
+    const dados = { password: this.novaSenha, password_confirmation: this.novaSenha };
+
+    this.apiService.postWithToken('usuario/editar', dados).subscribe({
+      next: () => {
+        this.novaSenha = '';
+        this.mostrarToast('Senha alterada com sucesso!', 'success');
+      },
+      error: (err: any) => {
+        console.error('Erro ao alterar senha:', err);
+        this.mostrarToast('Erro ao alterar senha', 'danger');
+      },
+    });
+  }
+
+  // 🔹 Upload de foto
+  uploadFoto(event: any) {
+    const file = event.target.files[0];
+    if (!file) return;
 
     const formData = new FormData();
-    formData.append('foto', this.fotoSelecionada);
+    formData.append('picture', file);
 
-    // Ao atualizar usuário
-this.apiService.postWithToken('usuario/editar', this.usuario, this.token).subscribe({
-  next: (resp: any) => {
-    console.log('Usuário atualizado!', resp);
-    alert('Dados atualizados com sucesso!');
-  },
-  error: (err: any) => console.error('Erro ao atualizar usuário:', err)
-});
+    this.apiService.postWithToken('usuario/foto-upload', formData).subscribe({
+      next: (resp: any) => {
+        // 🔹 Atualiza foto imediatamente
+        this.usuario.foto = resp.picture_url || this.usuario.foto;
+        this.mostrarToast('Foto atualizada com sucesso!', 'success');
+      },
+      error: (err: any) => {
+        console.error('Erro ao enviar foto:', err);
+        this.mostrarToast('Erro ao atualizar foto', 'danger');
+      },
+    });
+  }
 
-// Ao criar postagem
-this.apiService.postWithToken('postagens', { conteudo: this.novaPostagem }, this.token).subscribe({
-  next: (resp: any) => {
-    console.log('Post criado!', resp);
-    this.novaPostagem = '';
-    this.carregarPostagens();
-  },
-  error: (err: any) => console.error('Erro ao criar postagem:', err)
-});
+  // 🔹 Carregar postagens
+  carregarPostagens() {
+    this.apiService.getWithToken('postagens').subscribe({
+      next: (resp: any) => this.postagens = resp,
+      error: (err: any) => {
+        console.error('Erro ao carregar postagens:', err);
+        this.mostrarToast('Erro ao carregar postagens', 'danger');
+      },
+    });
+  }
 
-// Ao enviar foto
-this.apiService.postWithToken('usuario/foto-upload', formData, this.token).subscribe({
-  next: (resp: any) => {
-    console.log('Foto enviada!', resp);
-    alert('Foto enviada com sucesso!');
-    this.usuario.foto = resp.foto; // assumindo que o backend retorna o path
-  },
-  error: (err: any) => console.error('Erro ao enviar foto:', err)
-});
+  // 🔹 Criar postagem
+  criarPostagem() {
+    if (!this.novaPostagem.trim()) return;
 
+    this.apiService.postWithToken('postagens', { conteudo: this.novaPostagem }).subscribe({
+      next: () => {
+        this.novaPostagem = '';
+        this.carregarPostagens();
+        this.mostrarToast('Postagem criada!', 'success');
+      },
+      error: (err: any) => {
+        console.error('Erro ao criar postagem:', err);
+        this.mostrarToast('Erro ao criar postagem', 'danger');
+      },
+    });
+  }
 
+  // 🔹 Toast auxiliar
+  private async mostrarToast(mensagem: string, cor: 'success' | 'danger') {
+    const toast = await this.toastCtrl.create({
+      message: mensagem,
+      duration: 3000,
+      color: cor,
+    });
+    toast.present();
   }
 }

@@ -14,9 +14,9 @@ export class LoginPage {
     password: ''
   };
 
-  mensagem: string = ''; // 🔹 variável para exibir mensagem no HTML
+  mensagem: string = ''; // 🔹 mensagem para exibir no HTML
 
-  private apiUrl = 'http://127.0.0.1:8000/api/usuario'; // base da API Laravel
+  private readonly apiUrl = 'http://127.0.0.1:8000/api'; // base da API Laravel
 
   constructor(
     private router: Router,
@@ -25,34 +25,59 @@ export class LoginPage {
   ) {}
 
   async loginUsuario() {
-    this.mensagem = ''; // limpa mensagem antes de tentar login
-    this.http.post(`${this.apiUrl}/login`, this.credenciais).subscribe({
-      next: async (res: any) => {
-        localStorage.setItem('token', res.token);
+    this.mensagem = ''; // limpa mensagens antigas
 
-        const toast = await this.toastCtrl.create({
-          message: 'Login realizado com sucesso!',
-          duration: 2000,
-          color: 'success'
-        });
-        toast.present();
+    // evita enviar campos vazios ou com espaços extras
+    const dados = {
+      email: this.credenciais.email.trim(),
+      password: this.credenciais.password.trim()
+    };
 
-        this.router.navigate(['/perfil']);
-      },
-      error: async (err) => {
-        this.mensagem = 'Credenciais inválidas'; // 🔹 mensagem para o ion-text
-
-        const toast = await this.toastCtrl.create({
-          message: err.error?.message || 'Erro ao fazer login',
-          duration: 2000,
-          color: 'danger'
-        });
-        toast.present();
+    this.http.post(`${this.apiUrl}/usuario/login`, dados).subscribe({
+  next: async (res: any) => {
+    try {
+      // ⚠️ Confirme se o backend retorna res.token ou res.access_token
+      const token = res.token || res.access_token;
+      if (!token) {
+        throw new Error('Token não retornado pelo servidor');
       }
+
+      localStorage.setItem('token', token);
+
+      const toast = await this.toastCtrl.create({
+        message: 'Login realizado com sucesso!',
+        duration: 2000,
+        color: 'success'
+      });
+      toast.present();
+
+      this.router.navigate(['/perfil']); // ✅ sem "return"
+    } catch (e) {
+      console.error('Erro no processamento do login:', e);
+      this.mensagem = 'Erro inesperado no login';
+    }
+  },
+  error: async (err) => {
+    console.error('Erro no login:', err);
+
+    // mensagem mais amigável
+    this.mensagem =
+      err.error?.message ||
+      err.error?.error ||
+      'Credenciais inválidas';
+
+    const toast = await this.toastCtrl.create({
+      message: this.mensagem,
+      duration: 2000,
+      color: 'danger'
     });
+    toast.present();
+  }
+});
+
   }
 
   irParaCadastro() {
-    this.router.navigate(['/']);
+    return this.router.navigate(['/cadastro']); // rota para cadastro
   }
 }
