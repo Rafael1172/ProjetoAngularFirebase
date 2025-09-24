@@ -78,6 +78,6 @@ export class LoginPage {
   }
 
   irParaCadastro() {
-    return this.router.navigate(['/cadastro']); // rota para cadastro
+    return this.router.navigate(['/']); // rota para cadastro
   }
 }

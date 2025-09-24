@@ -28,8 +28,10 @@ export class PerfilPage implements OnInit {
     this.apiService.getWithToken('usuario/perfil').subscribe({
       next: (resp: any) => {
         this.usuario = resp;
-        // Use sempre a URL completa
-        this.usuario.foto = resp.picture_url || resp.picture || 'assets/avatar-placeholder.png';
+        const baseUrl = 'http://localhost:8000'; // ajuste se estiver em produção
+        this.usuario.foto = resp.picture
+          ? `${baseUrl}/storage/${resp.picture}`
+          : 'assets/avatar-placeholder.png';
       },
       error: (err: any) => {
         console.error('Erro ao carregar perfil:', err);
@@ -69,24 +71,40 @@ export class PerfilPage implements OnInit {
 
   // 🔹 Upload de foto
   uploadFoto(event: any) {
-    const file = event.target.files[0];
-    if (!file) return;
+  const file = event.target.files[0];
+  if (!file) return;
 
-    const formData = new FormData();
-    formData.append('picture', file);
+  const formData = new FormData();
+  formData.append('picture', file);
 
-    this.apiService.postWithToken('usuario/foto-upload', formData).subscribe({
-      next: (resp: any) => {
-        // 🔹 Atualiza foto imediatamente
-        this.usuario.foto = resp.picture_url || this.usuario.foto;
-        this.mostrarToast('Foto atualizada com sucesso!', 'success');
-      },
-      error: (err: any) => {
-        console.error('Erro ao enviar foto:', err);
-        this.mostrarToast('Erro ao atualizar foto', 'danger');
-      },
-    });
-  }
+  this.apiService.postWithToken('usuario/foto-upload', formData).subscribe({
+    next: (resp: any) => {
+      const baseUrl = 'http://localhost:8000';
+      this.usuario.foto = resp.picture
+        ? `${baseUrl}/storage/${resp.picture}`
+        : this.usuario.foto;
+
+      this.mostrarToast('Foto atualizada com sucesso!', 'success');
+
+      // 🔄 Recarrega a página automaticamente
+      setTimeout(() => {
+        location.reload();
+      }, 1000); // espera 1 segundo para garantir que o toast apareça
+    },
+    error: (err: any) => {
+      console.error('Erro ao enviar foto:', err);
+      this.mostrarToast('Erro ao atualizar foto', 'danger');
+    },
+  });
+}
+
+logout() {
+  // Remove o token do localStorage
+  localStorage.removeItem('token');
+
+  // Redireciona para a página de login
+  window.location.href = '/login';
+}
 
   // 🔹 Carregar postagens
   carregarPostagens() {

@@ -1,47 +1,412 @@
+// Variáveis para cores
+$white: #ffffff;
+$black: #000000;
+$gray-light: #f5f5f5;
+$gray-medium: #e0e0e0;
+$gray-dark: #666666;
+$gray-darker: #333333;
+
+// Mixin para transições
+@mixin transition($property: all, $duration: 0.3s, $easing: ease) {
+  transition: $property $duration $easing;
+}
+
+// Estilos do header
+ion-toolbar {
+  --background: #{$white};
+  --color: #{$black};
+  --border-color: #{$gray-medium};
+}
+
+ion-title {
+  font-weight: 600;
+  text-align: center;
+}
+
+// Estilos principais
+ion-content {
+  --background: #{$gray-light};
+  
+  &.ion-padding {
+    padding: 20px;
+  }
+}
+
+// Layout container principal
+ion-content .ion-padding {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+// Botão de logout
+ion-button[color="danger"] {
+  --background: #{$black};
+  --color: #{$white};
+  --border-radius: 4px;
+  font-weight: 600;
+  margin: 0;
+  width: 100%;
+  
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+// Container do perfil
 .perfil-container {
+  background: $white;
+  border-radius: 4px;
+  padding: 30px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border: 1px solid $gray-medium;
+  text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: 20px;
 }
 
 .foto-container {
   position: relative;
-  width: 120px;
-  height: 120px;
+  display: inline-block;
+  margin-bottom: 20px;
 }
 
 .perfil-foto {
-  width: 100%;
-  height: 100%;
+  width: 120px;
+  height: 120px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid #ccc;
+  border: 3px solid $gray-medium;
 }
 
 .camera-btn {
   position: absolute;
-  bottom: 0;
-  right: 0;
-  background-color: #fff;
+  bottom: 5px;
+  right: 5px;
+  background: $black;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  padding: 5px;
-  box-shadow: 0 0 5px rgba(0,0,0,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+  @include transition(transform);
+  
+  &:hover {
+    transform: scale(1.1);
+  }
 }
 
 .camera-icon {
+  color: $white;
   font-size: 20px;
-  color: #333;
 }
 
 .usuario-nome {
-  margin-top: 10px;
-  font-weight: bold;
-  font-size: 1.3em;
+  color: $black;
+  margin: 0 0 8px 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .usuario-email {
-  font-size: 0.9em;
-  color: #666;
+  color: $gray-dark;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+// Seções de formulário
+ion-list {
+  background: transparent;
+  margin: 0;
+  padding: 0;
+}
+
+.form-section {
+  background: $white;
+  border-radius: 4px;
+  padding: 25px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border: 1px solid $gray-medium;
+  margin: 0;
+  
+  h3 {
+    color: $black;
+    font-weight: 600;
+    margin: 0 0 20px 0;
+    font-size: 18px;
+    text-align: center;
+  }
+}
+
+// Itens do formulário - CORREÇÃO APLICADA AQUI
+ion-item {
+  --background: transparent;
+  --border-color: #{$gray-medium};
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  --min-height: 56px;
+  margin-bottom: 20px;
+  
+  &:last-child {
+    margin-bottom: 0;
+  }
+  
+  ion-label[position="floating"] {
+    color: $gray-darker;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  
+  ion-input, ion-textarea {
+    --padding-start: 12px;
+    --padding-end: 12px;
+    --background: #{$gray-light};
+    color: $black;
+    border-radius: 4px;
+    border: 1px solid $gray-medium;
+    width: 100%;
+    min-height: 44px;
+    
+    &:focus-within {
+      --background: #{$white};
+      border-color: $black;
+    }
+  }
+}
+
+// CORREÇÃO ESPECÍFICA PARA O CAMPO DE SENHA
+ion-item:has(ion-input[type="password"]) {
+  ion-input {
+    --padding-top: 12px;
+    --padding-bottom: 12px;
+    line-height: 1.4;
+  }
+}
+
+// Cards
+ion-card {
+  --background: #{$white};
+  margin: 0;
+  border: 1px solid $gray-medium;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+}
+
+ion-card-header {
+  padding: 20px 20px 0;
+}
+
+ion-card-title {
+  color: $black;
+  font-weight: 600;
+  font-size: 18px;
+  text-align: center;
+}
+
+ion-card-content {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+ion-textarea {
+  --background: #{$gray-light};
+  --border-radius: 4px;
+  --padding-start: 12px;
+  --padding-end: 12px;
+  min-height: 120px;
+  border: 1px solid $gray-medium;
+  
+  &::part(placeholder) {
+    color: $gray-dark;
+  }
+  
+  &::part(textarea) {
+    color: $black;
+    line-height: 1.4;
+  }
+}
+
+// Botões principais
+ion-button {
+  @include transition(transform, 0.2s);
+  margin: 0;
+  width: 100%;
+  
+  &:not([fill="clear"]) {
+    --border-radius: 4px;
+    --padding-top: 15px;
+    --padding-bottom: 15px;
+    --background: #{$black};
+    --color: #{$white};
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    
+    &:active {
+      transform: scale(0.98);
+    }
+  }
+  
+  &[color="secondary"] {
+    --background: #{$gray-darker};
+    --color: #{$white};
+  }
+}
+
+// Lista de postagens
+.postagens-section {
+  background: $white;
+  border-radius: 4px;
+  padding: 25px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border: 1px solid $gray-medium;
+  
+  h3 {
+    color: $black;
+    font-weight: 600;
+    margin: 0 0 20px 0;
+    font-size: 18px;
+    text-align: center;
+  }
+}
+
+.postagem-item {
+  background: $white;
+  border: 1px solid $gray-medium;
+  border-radius: 4px;
+  padding: 15px;
+  margin-bottom: 15px;
+  
+  &:last-child {
+    margin-bottom: 0;
+  }
+  
+  h4 {
+    color: $black;
+    font-weight: 600;
+    margin: 0 0 8px 0;
+    font-size: 16px;
+    line-height: 1.2;
+  }
+  
+  p {
+    color: $gray-darker;
+    margin: 0 0 8px 0;
+    line-height: 1.4;
+  }
+  
+  small {
+    color: $gray-dark;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+}
+
+// Responsividade
+@media (max-width: 768px) {
+  ion-content.ion-padding {
+    padding: 15px;
+  }
+  
+  .perfil-container {
+    padding: 25px 20px;
+  }
+  
+  .form-section,
+  .postagens-section {
+    padding: 20px;
+  }
+  
+  .perfil-foto {
+    width: 100px;
+    height: 100px;
+  }
+  
+  .camera-btn {
+    width: 35px;
+    height: 35px;
+  }
+  
+  .camera-icon {
+    font-size: 18px;
+  }
+  
+  .usuario-nome {
+    font-size: 20px;
+  }
+  
+  .usuario-email {
+    font-size: 14px;
+  }
+  
+  // Correção responsiva para campos de senha
+  ion-item:has(ion-input[type="password"]) {
+    ion-input {
+      --padding-top: 10px;
+      --padding-bottom: 10px;
+      min-height: 40px;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  ion-content.ion-padding {
+    padding: 10px;
+    gap: 20px;
+  }
+  
+  .perfil-container,
+  .form-section,
+  .postagens-section {
+    padding: 20px 15px;
+  }
+  
+  ion-button:not([fill="clear"]) {
+    --padding-top: 12px;
+    --padding-bottom: 12px;
+    font-size: 14px;
+  }
+  
+  // Correção mobile para campos de senha
+  ion-item:has(ion-input[type="password"]) {
+    ion-input {
+      --padding-top: 8px;
+      --padding-bottom: 8px;
+      min-height: 38px;
+      font-size: 14px;
+    }
+  }
+}
+
+// Alinhamento geral melhorado
+ion-item {
+  align-items: flex-start;
+}
+
+ion-label {
+  text-align: left;
+}
+
+ion-input, ion-textarea {
+  text-align: left;
+}
+
+// Espaçamento consistente
+* {
+  box-sizing: border-box;
+}
+
+// Centralização do conteúdo
+ion-content {
+  display: flex;
+  justify-content: center;
 }
