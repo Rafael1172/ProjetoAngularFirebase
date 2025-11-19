@@ -39,7 +39,7 @@
   </ion-list>
 
   <!-- TROCAR SENHA -->
-  <ion-list>
+  <ion-list class="nsenha">
     <ion-item>
       <ion-label position="floating">Nova senha</ion-label>
       <ion-input type="password" [(ngModel)]="novaSenha"></ion-input>
@@ -47,6 +47,7 @@
     <ion-button expand="block" color="secondary" (click)="mudarSenha()">Alterar senha</ion-button>
   </ion-list>
 
+  <br>
   <!-- NOVA POSTAGEM -->
   <ion-card>
     <ion-card-header>

@@ -1,3 +1,12 @@
+*{
+  color: #000000;
+}
+
+ion-button{
+  color: #ffffff;
+}
+
+
 // Variáveis para cores
 $white: #ffffff;
 $black: #000000;
@@ -381,7 +390,7 @@ ion-button {
     ion-input {
       --padding-top: 8px;
       --padding-bottom: 8px;
-      min-height: 38px;
+      min-height: 28px;
       font-size: 14px;
     }
   }
@@ -409,4 +418,9 @@ ion-input, ion-textarea {
 ion-content {
   display: flex;
   justify-content: center;
+}
+
+.nsenha ion-item ion-label{
+  font-size: 12px;
+  margin-bottom: 20px;
 }
